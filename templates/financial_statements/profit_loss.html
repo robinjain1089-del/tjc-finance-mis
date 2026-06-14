@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4" style="color: #ffbe0b;">
+        <i class="fas fa-chart-line"></i> Profit & Loss Statement - {{ period.period_name }}
+    </h1>
+
+    <div class="card border-warning">
+        <div class="card-body">
+            <!-- REVENUE -->
+            <h3 class="text-warning mb-3">REVENUE</h3>
+            <table class="table table-sm">
+                <tbody>
+                    {% for rev in pl_data.revenue %}
+                    <tr>
+                        <td>{{ rev.code }} - {{ rev.description }}</td>
+                        <td class="text-right"><strong class="text-success">₹{{ "%.2f"|format(rev.amount) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="border-top: 2px solid #ffbe0b;">
+                        <td><strong>TOTAL REVENUE</strong></td>
+                        <td class="text-right">
+                            <h5 class="text-success">₹{{ "%.2f"|format(pl_data.revenue_total) }}</h5>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <hr class="my-4">
+
+            <!-- EXPENSES -->
+            <h3 class="text-danger mb-3">EXPENSES</h3>
+            <table class="table table-sm">
+                <tbody>
+                    {% for exp in pl_data.expenses %}
+                    <tr>
+                        <td>{{ exp.code }} - {{ exp.description }}</td>
+                        <td class="text-right"><strong class="text-danger">₹{{ "%.2f"|format(exp.amount) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="border-top: 2px solid #ff006e;">
+                        <td><strong>TOTAL EXPENSES</strong></td>
+                        <td class="text-right">
+                            <h5 class="text-danger">₹{{ "%.2f"|format(pl_data.expense_total) }}</h5>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <hr class="my-4">
+
+            <!-- NET PROFIT/LOSS -->
+            <div class="alert alert-{% if pl_data.net_profit > 0 %}success{% else %}danger{% endif %}">
+                <h4>
+                    {% if pl_data.net_profit > 0 %}
+                    ✅ NET PROFIT
+                    {% else %}
+                    ❌ NET LOSS
+                    {% endif %}
+                </h4>
+                <h2 class="mb-0">₹{{ "%.2f"|format(pl_data.net_profit) }}</h2>
+                <p class="mb-0 mt-2">
+                    {% if pl_data.revenue_total > 0 %}
+                    Profit Margin: <strong>{{ "%.2f"|format((pl_data.net_profit / pl_data.revenue_total) * 100) }}%</strong>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-4">
+        <a href="/period/{{ period.id }}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Back to Period
+        </a>
+        <button onclick="window.print()" class="btn btn-primary btn-lg">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+</div>
+{% endblock %}

@@ -492,6 +492,112 @@ def get_final_trial_balance_data(period_id):
     final_tb = db.get_final_trial_balance(period_id)
     return jsonify(final_tb)
 
+# ========== ADVANCED FEATURES - EXPENSE ANALYSIS & AI ==========
+
+@app.route('/period/<int:period_id>/expense-analysis')
+@login_required
+def expense_analysis(period_id):
+    """Expense analysis with AI suggestions"""
+    user = get_current_user()
+    period = db.get_period(period_id)
+
+    # Get AI-suggested provisions
+    provisions = db.generate_ai_provisions_batch(period_id, user['username'])
+
+    return render_template('expense_analysis.html',
+                         user=user,
+                         period=period,
+                         provisions=provisions)
+
+@app.route('/period/<int:period_id>/approve-provisions', methods=['POST'])
+@login_required
+def approve_provisions(period_id):
+    """Approve AI-suggested provisions"""
+    user = get_current_user()
+    data = request.json
+
+    # Process approved provisions
+    for prov in data.get('provisions', []):
+        if prov.get('approved'):
+            db.create_expense_provision(
+                period_id=period_id,
+                vendor_name=prov['vendor_name'],
+                gl_code=prov['gl_code'],
+                account_name=prov['account_name'],
+                current_amount=prov['current_amount'],
+                suggested_amount=prov['suggested_amount'],
+                accrued_amount=prov['suggested_amount'],
+                created_by=user['username']
+            )
+
+    return jsonify({'status': 'success'})
+
+# ========== FINANCIAL STATEMENTS ==========
+
+@app.route('/period/<int:period_id>/balance-sheet')
+@login_required
+def balance_sheet(period_id):
+    """Generate and display Balance Sheet"""
+    user = get_current_user()
+    period = db.get_period(period_id)
+
+    # Generate Balance Sheet
+    bs_data = db.generate_balance_sheet(period_id)
+
+    return render_template('financial_statements/balance_sheet.html',
+                         user=user,
+                         period=period,
+                         bs_data=bs_data)
+
+@app.route('/period/<int:period_id>/profit-loss')
+@login_required
+def profit_loss(period_id):
+    """Generate and display P&L Statement"""
+    user = get_current_user()
+    period = db.get_period(period_id)
+
+    # Generate P&L
+    pl_data = db.generate_profit_loss(period_id)
+
+    return render_template('financial_statements/profit_loss.html',
+                         user=user,
+                         period=period,
+                         pl_data=pl_data)
+
+@app.route('/period/<int:period_id>/cash-flow')
+@login_required
+def cash_flow(period_id):
+    """Generate and display Cash Flow Statement"""
+    user = get_current_user()
+    period = db.get_period(period_id)
+
+    # Generate Cash Flow
+    cf_data = db.generate_cash_flow(period_id)
+
+    return render_template('financial_statements/cash_flow.html',
+                         user=user,
+                         period=period,
+                         cf_data=cf_data)
+
+@app.route('/period/<int:period_id>/financial-dashboard')
+@login_required
+def financial_dashboard(period_id):
+    """Consolidated financial dashboard"""
+    user = get_current_user()
+    period = db.get_period(period_id)
+
+    # Generate all statements
+    bs_data = db.generate_balance_sheet(period_id)
+    pl_data = db.generate_profit_loss(period_id)
+    cf_data = db.generate_cash_flow(period_id)
+
+    return render_template('financial_statements/dashboard.html',
+                         user=user,
+                         period=period,
+                         bs_data=bs_data,
+                         pl_data=pl_data,
+                         cf_data=cf_data)
+
 # ============================================================================
 # ERROR HANDLERS
 # ============================================================================

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4" style="color: #9d4edd;">
+        <i class="fas fa-water"></i> Cash Flow Statement - {{ period.period_name }}
+    </h1>
+
+    <div class="card border-purple">
+        <div class="card-body">
+            <table class="table table-lg">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Account</th>
+                        <th>Opening Balance</th>
+                        <th>Closing Balance</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detail in cf_data.details %}
+                    <tr>
+                        <td><strong>{{ detail.code }} - {{ detail.description }}</strong></td>
+                        <td class="text-success">₹{{ "%.2f"|format(detail.opening) }}</td>
+                        <td class="text-primary">₹{{ "%.2f"|format(detail.closing) }}</td>
+                        <td class="{% if detail.closing - detail.opening > 0 %}text-success{% else %}text-danger{% endif %}">
+                            <strong>₹{{ "%.2f"|format(detail.closing - detail.opening) }}</strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <hr class="my-4">
+
+            <!-- Summary -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h6>Opening Cash</h6>
+                            <h4 class="text-success">₹{{ "%.2f"|format(cf_data.opening_cash) }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h6>Closing Cash</h6>
+                            <h4 class="text-primary">₹{{ "%.2f"|format(cf_data.closing_cash) }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h6>Cash Change</h6>
+                            <h4 class="{% if cf_data.cash_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                ₹{{ "%.2f"|format(cf_data.cash_change) }}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h6>% Change</h6>
+                            <h4>
+                                {% if cf_data.opening_cash > 0 %}
+                                {{ "%.2f"|format((cf_data.cash_change / cf_data.opening_cash) * 100) }}%
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-4">
+        <a href="/period/{{ period.id }}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Back to Period
+        </a>
+        <button onclick="window.print()" class="btn btn-primary btn-lg">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+</div>
+{% endblock %}

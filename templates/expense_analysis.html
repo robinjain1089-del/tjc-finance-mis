@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4" style="color: #ff006e;">
+        <i class="fas fa-chart-bar"></i> Expense Analysis & AI Suggestions
+    </h1>
+
+    <!-- Period Info -->
+    <div class="alert alert-info">
+        <strong>Period:</strong> {{ period.period_name }} ({{ period.year }}-{{ period.month }})
+    </div>
+
+    <!-- AI Suggestions Table -->
+    <div class="card border-danger">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-robot"></i> AI-Suggested Provisions (Pending Approval)
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Vendor Name</th>
+                            <th>GL Code</th>
+                            <th>Account Name</th>
+                            <th>Current Amount</th>
+                            <th>AI Suggested</th>
+                            <th>Difference</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="provisions-table">
+                        {% for prov in provisions %}
+                        <tr data-vendor="{{ prov.vendor_name }}">
+                            <td><strong>{{ prov.vendor_name }}</strong></td>
+                            <td>{{ prov.gl_code }}</td>
+                            <td>{{ prov.account_name }}</td>
+                            <td class="text-success">₹{{ "%.2f"|format(prov.current_amount) }}</td>
+                            <td class="text-warning">
+                                <input type="number" class="form-control form-control-sm" value="{{ prov.suggested_amount }}" step="0.01">
+                            </td>
+                            <td>
+                                ₹{{ "%.2f"|format(prov.suggested_amount - prov.current_amount) }}
+                                <small class="text-muted">
+                                    ({{ "%.1f"|format((prov.suggested_amount - prov.current_amount) / prov.current_amount * 100) }}%)
+                                </small>
+                            </td>
+                            <td>
+                                <label>
+                                    <input type="checkbox" class="approval-checkbox" checked>
+                                    Approve
+                                </label>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6>Total Current Amount</h6>
+                            <h4 class="text-success">
+                                ₹{{ "%.2f"|format(provisions|map(attribute='current_amount')|sum) }}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6>Total Suggested</h6>
+                            <h4 class="text-warning">
+                                ₹{{ "%.2f"|format(provisions|map(attribute='suggested_amount')|sum) }}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6>Total Buffer Amount</h6>
+                            <h4 class="text-info">
+                                ₹{{ "%.2f"|format(provisions|map(attribute='suggested_amount')|sum - provisions|map(attribute='current_amount')|sum) }}
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6>Vendors</h6>
+                            <h4 class="text-primary">{{ provisions|length }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-4">
+                <button class="btn btn-success btn-lg" onclick="approveSelected()">
+                    <i class="fas fa-check"></i> Approve Selected Provisions
+                </button>
+                <button class="btn btn-secondary btn-lg" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function approveSelected() {
+    const provisions = [];
+    document.querySelectorAll('tr[data-vendor]').forEach(row => {
+        const checkbox = row.querySelector('.approval-checkbox');
+        if (checkbox.checked) {
+            provisions.push({
+                vendor_name: row.dataset.vendor,
+                gl_code: row.cells[1].textContent,
+                account_name: row.cells[2].textContent,
+                current_amount: parseFloat(row.cells[3].textContent.replace('₹', '').replace(',', '')),
+                suggested_amount: parseFloat(row.cells[4].querySelector('input').value),
+                approved: true
+            });
+        }
+    });
+
+    if (provisions.length === 0) {
+        alert('Please select at least one provision to approve');
+        return;
+    }
+
+    fetch(`/period/{{ period.id }}/approve-provisions`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({provisions: provisions})
+    })
+    .then(r => r.json())
+    .then(d => {
+        alert('✅ Provisions approved successfully!');
+        window.location.reload();
+    })
+    .catch(e => alert('Error: ' + e));
+}
+</script>
+
+<style>
+.table input[type="number"] {
+    border: 2px solid #ff006e;
+    color: #ff006e;
+    font-weight: bold;
+}
+</style>
+{% endblock %}

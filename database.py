@@ -757,6 +757,219 @@ class TJCFinanceDB:
         conn.close()
         return stats
 
+    # ========== ADVANCED EXPENSE PIVOT & ANALYSIS ==========
+
+    def get_expense_pivot(self, period_id):
+        """Get YTD expense pivot with monthly breakdown"""
+        expenses = self.get_expense_schedule(period_id)
+        if not expenses:
+            return {}
+
+        df = pd.DataFrame(expenses)
+
+        # Group by account name and sum amounts
+        pivot = df.groupby('account_name')['amount'].sum().to_dict()
+        return pivot
+
+    def generate_ai_provisions_batch(self, period_id, uploaded_by):
+        """Generate AI-suggested provisions for all vendors in period"""
+        expenses = self.get_expense_schedule(period_id)
+        if not expenses:
+            return []
+
+        df = pd.DataFrame(expenses)
+        vendors = df.groupby('vendor_name').agg({
+            'amount': 'sum',
+            'gl_code': 'first',
+            'account_name': 'first'
+        }).reset_index()
+
+        provisions = []
+        for _, row in vendors.iterrows():
+            # Calculate suggestion based on current + historical average
+            suggestion = self.calculate_ai_suggestion(
+                vendor_name=row['vendor_name'],
+                current_amount=row['amount'],
+                gl_code=row['gl_code']
+            )
+
+            provisions.append({
+                'vendor_name': row['vendor_name'],
+                'gl_code': row['gl_code'],
+                'account_name': row['account_name'],
+                'current_amount': row['amount'],
+                'suggested_amount': suggestion,
+                'status': 'suggested'
+            })
+
+        return provisions
+
+    def calculate_ai_suggestion(self, vendor_name, current_amount, gl_code):
+        """AI algorithm: Suggest provision amount based on patterns"""
+        # Base: Use current amount or add 10% safety margin
+        base = current_amount * 1.10
+
+        # Check if vendor has history
+        conn = self.get_connection()
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT AVG(amount) as avg_amount FROM expense_schedule
+            WHERE vendor_name = ? LIMIT 12
+        ''', (vendor_name,))
+        result = cursor.fetchone()
+        conn.close()
+
+        if result and result['avg_amount']:
+            # Use average with 10% buffer
+            average = result['avg_amount'] * 1.10
+            # Take maximum of current and historical average
+            suggestion = max(base, average)
+        else:
+            suggestion = base
+
+        return round(suggestion, 2)
+
+    def create_gl_provisions_from_analysis(self, period_id, provisions_data, created_by):
+        """Create GL provisioning entries from analysis"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        for prov in provisions_data:
+            if prov.get('status') == 'approved':
+                # Create accrual entry
+                cursor.execute('''
+                    INSERT INTO expense_provisions
+                    (period_id, vendor_name, gl_code, account_name,
+                     current_amount, suggested_amount, accrued_amount, status, created_by)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (period_id, prov['vendor_name'], prov['gl_code'],
+                      prov['account_name'], prov['current_amount'],
+                      prov['suggested_amount'], prov['suggested_amount'],
+                      'approved', created_by))
+
+        conn.commit()
+        conn.close()
+
+    # ========== FINANCIAL STATEMENT GENERATION ==========
+
+    def generate_balance_sheet(self, period_id):
+        """Generate Balance Sheet from trial balance"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        # Get final trial balance with provisions
+        cursor.execute('''
+            SELECT gl_code, gl_description, closing_balance
+            FROM trial_balance_final
+            WHERE period_id = ?
+            ORDER BY gl_code
+        ''', (period_id,))
+
+        data = cursor.fetchall()
+        conn.close()
+
+        bs = {
+            'assets': [],
+            'liabilities': [],
+            'equity': [],
+            'asset_total': 0,
+            'liability_total': 0,
+            'equity_total': 0
+        }
+
+        for row in data:
+            gl_code = str(row['gl_code'])
+            amount = row['closing_balance'] or 0
+            description = row['gl_description']
+
+            # Classify based on GL code range (assumes standard chart of accounts)
+            if gl_code.startswith('1'):  # Assets
+                bs['assets'].append({'code': gl_code, 'description': description, 'amount': amount})
+                bs['asset_total'] += amount
+            elif gl_code.startswith('2'):  # Liabilities
+                bs['liabilities'].append({'code': gl_code, 'description': description, 'amount': amount})
+                bs['liability_total'] += amount
+            elif gl_code.startswith('3'):  # Equity
+                bs['equity'].append({'code': gl_code, 'description': description, 'amount': amount})
+                bs['equity_total'] += amount
+
+        return bs
+
+    def generate_profit_loss(self, period_id):
+        """Generate P&L Statement from trial balance"""
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            SELECT gl_code, gl_description, closing_balance
+            FROM trial_balance_final
+            WHERE period_id = ?
+            ORDER BY gl_code
+        ''', (period_id,))
+
+        data = cursor.fetchall()
+        conn.close()
+
+        pl = {
+            'revenue': [],
+            'expenses': [],
+            'revenue_total': 0,
+            'expense_total': 0,
+            'net_profit': 0
+        }
+
+        for row in data:
+            gl_code = str(row['gl_code'])
+            amount = row['closing_balance'] or 0
+            description = row['gl_description']
+
+            # Classify based on GL code range
+            if gl_code.startswith('4'):  # Revenue
+                pl['revenue'].append({'code': gl_code, 'description': description, 'amount': amount})
+                pl['revenue_total'] += amount
+            elif gl_code.startswith('5') or gl_code.startswith('6'):  # Expenses
+                pl['expenses'].append({'code': gl_code, 'description': description, 'amount': amount})
+                pl['expense_total'] += amount
+
+        pl['net_profit'] = pl['revenue_total'] - pl['expense_total']
+        return pl
+
+    def generate_cash_flow(self, period_id):
+        """Generate Cash Flow Statement"""
+        # Simplified cash flow based on cash and bank accounts
+        conn = self.get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            SELECT gl_code, gl_description, opening_balance, closing_balance
+            FROM trial_balance_final
+            WHERE period_id = ? AND (gl_code LIKE '%1000%' OR gl_code LIKE '%1010%')
+            ORDER BY gl_code
+        ''', (period_id,))
+
+        cash_data = cursor.fetchall()
+        conn.close()
+
+        cf = {
+            'opening_cash': 0,
+            'closing_cash': 0,
+            'cash_change': 0,
+            'details': []
+        }
+
+        for row in cash_data:
+            cf['opening_cash'] += row['opening_balance'] or 0
+            cf['closing_cash'] += row['closing_balance'] or 0
+            cf['details'].append({
+                'code': row['gl_code'],
+                'description': row['gl_description'],
+                'opening': row['opening_balance'],
+                'closing': row['closing_balance']
+            })
+
+        cf['cash_change'] = cf['closing_cash'] - cf['opening_cash']
+        return cf
+
 
 # ============================================================================
 # Initialize database on module import

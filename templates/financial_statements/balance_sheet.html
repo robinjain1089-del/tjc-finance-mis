@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1 class="mb-4" style="color: #0099ff;">
+        <i class="fas fa-building"></i> Balance Sheet - {{ period.period_name }}
+    </h1>
+
+    <div class="row">
+        <!-- ASSETS -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">ASSETS</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            {% for asset in bs_data.assets %}
+                            <tr>
+                                <td>{{ asset.code }} - {{ asset.description }}</td>
+                                <td class="text-right"><strong>₹{{ "%.2f"|format(asset.amount) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="border-top: 2px solid #0099ff;">
+                                <td><strong>TOTAL ASSETS</strong></td>
+                                <td class="text-right">
+                                    <h5 class="text-primary">₹{{ "%.2f"|format(bs_data.asset_total) }}</h5>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIABILITIES & EQUITY -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-success mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">LIABILITIES</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            {% for liability in bs_data.liabilities %}
+                            <tr>
+                                <td>{{ liability.code }} - {{ liability.description }}</td>
+                                <td class="text-right"><strong>₹{{ "%.2f"|format(liability.amount) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="border-top: 2px solid #10b981;">
+                                <td><strong>TOTAL LIABILITIES</strong></td>
+                                <td class="text-right">
+                                    <h5 class="text-success">₹{{ "%.2f"|format(bs_data.liability_total) }}</h5>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">EQUITY</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tbody>
+                            {% for eq in bs_data.equity %}
+                            <tr>
+                                <td>{{ eq.code }} - {{ eq.description }}</td>
+                                <td class="text-right"><strong>₹{{ "%.2f"|format(eq.amount) }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr style="border-top: 2px solid #0099ff;">
+                                <td><strong>TOTAL EQUITY</strong></td>
+                                <td class="text-right">
+                                    <h5 class="text-info">₹{{ "%.2f"|format(bs_data.equity_total) }}</h5>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Balance Check -->
+    <div class="alert alert-{% if bs_data.asset_total == (bs_data.liability_total + bs_data.equity_total) %}success{% else %}danger{% endif %}">
+        <h5>
+            {% if bs_data.asset_total == (bs_data.liability_total + bs_data.equity_total) %}
+            ✅ <strong>BALANCED!</strong>
+            {% else %}
+            ❌ <strong>NOT BALANCED!</strong>
+            {% endif %}
+        </h5>
+        <p>
+            Assets: <strong>₹{{ "%.2f"|format(bs_data.asset_total) }}</strong> =
+            Liabilities + Equity: <strong>₹{{ "%.2f"|format(bs_data.liability_total + bs_data.equity_total) }}</strong>
+        </p>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-4">
+        <a href="/period/{{ period.id }}" class="btn btn-secondary btn-lg">
+            <i class="fas fa-arrow-left"></i> Back to Period
+        </a>
+        <button onclick="window.print()" class="btn btn-primary btn-lg">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+</div>
+{% endblock %}
