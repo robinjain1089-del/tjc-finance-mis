@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Vendor Alignment - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-handshake"></i> Vendor Alignment
+    </h1>
+    <p class="page-subtitle">Match and reconcile vendor expenses across periods</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-cogs"></i> Vendor Matching Settings
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Select Period</label>
+                    <select class="form-select" id="periodSelect">
+                        <option value="">-- Choose Period --</option>
+                        {% for period in periods %}
+                        <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Matching Threshold (%)</label>
+                    <input type="range" class="form-range" min="70" max="100" value="80" id="threshold">
+                    <small class="text-muted">Current: <span id="thresholdVal">80</span>%</small>
+                </div>
+
+                <button class="btn btn-primary w-100" onclick="runMatching()">
+                    <i class="fas fa-search"></i> Run Vendor Matching
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-check"></i> Matching Status
+            </div>
+            <div class="card-body">
+                <div class="stat-card info" style="text-align: left; padding: 1rem;">
+                    <p><strong>Total Vendors:</strong> <span class="text-end">156</span></p>
+                    <p><strong>Matched:</strong> <span style="color: #10b981;">142 (91%)</span></p>
+                    <p><strong>Unmatched:</strong> <span style="color: #ef4444;">14 (9%)</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-list"></i> Matched Vendors
+    </div>
+    <div class="card-body">
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i> Vendor matching will compare vendor names across periods using fuzzy matching algorithm
+        </div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Vendor Name</th>
+                    <th>Current Period</th>
+                    <th>Previous Period</th>
+                    <th>Match %</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>ABC Supplies Inc</td>
+                    <td>45,000</td>
+                    <td>42,500</td>
+                    <td>95%</td>
+                    <td><span class="badge bg-success">Matched</span></td>
+                </tr>
+                <tr>
+                    <td>XYZ Services Ltd</td>
+                    <td>32,000</td>
+                    <td>30,000</td>
+                    <td>89%</td>
+                    <td><span class="badge bg-success">Matched</span></td>
+                </tr>
+                <tr>
+                    <td>New Vendor Corp</td>
+                    <td>15,000</td>
+                    <td>-</td>
+                    <td>100%</td>
+                    <td><span class="badge bg-info">New</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.getElementById('threshold').addEventListener('input', function() {
+    document.getElementById('thresholdVal').textContent = this.value;
+});
+
+function runMatching() {
+    const periodId = document.getElementById('periodSelect').value;
+    const threshold = document.getElementById('threshold').value;
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+    alert('Vendor matching running with threshold: ' + threshold + '%');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Balance Sheet - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-building"></i> Balance Sheet
+    </h1>
+    <p class="page-subtitle">Assets, Liabilities & Equity statement</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-money-bill"></i></div>
+            <div class="stat-number">125M</div>
+            <div class="stat-label">Total Assets</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-credit-card"></i></div>
+            <div class="stat-number">65M</div>
+            <div class="stat-label">Total Liabilities</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-percent"></i></div>
+            <div class="stat-number">60M</div>
+            <div class="stat-label">Equity</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Select Period
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Period</label>
+                <select class="form-select" id="periodSelect">
+                    <option value="">-- Select Period --</option>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-primary w-100" onclick="generateBS()">
+                    <i class="fas fa-sync"></i> Generate Balance Sheet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 2rem;">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-plus"></i> ASSETS
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Current Assets</td>
+                        <td class="text-end"><strong>52,300,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Cash & Equivalents</td>
+                        <td class="text-end">25,100,000</td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Accounts Receivable</td>
+                        <td class="text-end">18,200,000</td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Inventory</td>
+                        <td class="text-end">9,000,000</td>
+                    </tr>
+                    <tr style="border-top: 2px solid #e2e8f0;">
+                        <td>Fixed Assets</td>
+                        <td class="text-end"><strong>72,700,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;PPE (Gross)</td>
+                        <td class="text-end">85,000,000</td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Depreciation</td>
+                        <td class="text-end">(12,300,000)</td>
+                    </tr>
+                    <tr style="background: linear-gradient(90deg, #f0f4ff, #fff5f8); border-top: 2px solid #ff006e;">
+                        <td><strong>TOTAL ASSETS</strong></td>
+                        <td class="text-end"><strong>125,000,000</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-minus"></i> LIABILITIES & EQUITY
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Current Liabilities</td>
+                        <td class="text-end"><strong>35,200,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Accounts Payable</td>
+                        <td class="text-end">18,000,000</td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Short-term Debt</td>
+                        <td class="text-end">17,200,000</td>
+                    </tr>
+                    <tr style="border-top: 2px solid #e2e8f0;">
+                        <td>Long-term Liabilities</td>
+                        <td class="text-end"><strong>29,800,000</strong></td>
+                    </tr>
+                    <tr>
+                        <td>&nbsp;&nbsp;Long-term Debt</td>
+                        <td class="text-end">29,800,000</td>
+                    </tr>
+                    <tr style="background: linear-gradient(90deg, #fee2e2, #fecaca); border-top: 2px solid #ef4444;">
+                        <td><strong>TOTAL LIABILITIES</strong></td>
+                        <td class="text-end"><strong>65,000,000</strong></td>
+                    </tr>
+                    <tr style="background: linear-gradient(90deg, #d1fae5, #a7f3d0); border-top: 2px solid #10b981;">
+                        <td><strong>EQUITY</strong></td>
+                        <td class="text-end"><strong>60,000,000</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function generateBS() {
+    const periodId = document.getElementById('periodSelect').value;
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+    alert('Generating Balance Sheet for period ' + periodId);
+}
+</script>
+{% endblock %}

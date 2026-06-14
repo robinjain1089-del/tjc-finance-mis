@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}GL Provisions - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-plus-circle"></i> GL Provisions
+    </h1>
+    <p class="page-subtitle">Add GL provisions for adjustments</p>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-edit"></i> Add Provision
+            </div>
+            <div class="card-body">
+                <form id="provisionForm">
+                    <div class="mb-3">
+                        <label class="form-label">Select Period</label>
+                        <select class="form-select" id="periodSelect" required>
+                            <option value="">-- Choose a period --</option>
+                            {% for period in periods %}
+                            <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">GL Code</label>
+                        <input type="text" class="form-control" id="glCode" placeholder="e.g., 1001" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">GL Name</label>
+                        <input type="text" class="form-control" id="glName" placeholder="e.g., Cash" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Provision Amount</label>
+                        <input type="number" class="form-control" id="provisionAmount" placeholder="0.00" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Provision Type</label>
+                        <select class="form-select" id="provisionType" required>
+                            <option value="Accrual">Accrual</option>
+                            <option value="Depreciation">Depreciation</option>
+                            <option value="Doubtful Debt">Doubtful Debt</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="description" rows="2" placeholder="Optional notes"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus"></i> Add Provision
+                    </button>
+                </form>
+                <div id="messageBox" style="margin-top: 1.5rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list"></i> Added Provisions
+            </div>
+            <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                {% if provisions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>GL Code</th>
+                                    <th>Amount</th>
+                                    <th>Type</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prov in provisions %}
+                                <tr>
+                                    <td><strong>{{ prov['gl_code'] }}</strong></td>
+                                    <td>{{ "%.2f"|format(prov['provision_amount']) }}</td>
+                                    <td><span class="badge bg-info">{{ prov['provision_type'] }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No provisions added yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('provisionForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const periodId = document.getElementById('periodSelect').value;
+    const glCode = document.getElementById('glCode').value;
+    const glName = document.getElementById('glName').value;
+    const provisionAmount = parseFloat(document.getElementById('provisionAmount').value);
+    const provisionType = document.getElementById('provisionType').value;
+    const description = document.getElementById('description').value;
+
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+
+    fetch('/gl-provisions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            period_id: periodId,
+            gl_code: glCode,
+            gl_name: glName,
+            provision_amount: provisionAmount,
+            provision_type: provisionType,
+            description: description
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        const messageBox = document.getElementById('messageBox');
+        if (data.success) {
+            messageBox.innerHTML = `<div class="alert alert-success"><i class="fas fa-check"></i> ${data.message}</div>`;
+            document.getElementById('provisionForm').reset();
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            messageBox.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> ${data.message}</div>`;
+        }
+    });
+});
+</script>
+{% endblock %}

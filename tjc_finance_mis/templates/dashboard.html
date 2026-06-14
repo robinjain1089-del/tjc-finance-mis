@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-chart-pie"></i> Finance MIS Dashboard
+    </h1>
+    <p class="page-subtitle">Welcome to TJC Finance Management System - All 3 Phases Complete</p>
+</div>
+
+<!-- Stats Cards -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-card-value">{{ stats.total_periods }}</div>
+            <div class="stat-card-label">
+                <i class="fas fa-calendar"></i> Active Periods
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-card-value">{{ stats.total_mappings }}</div>
+            <div class="stat-card-label">
+                <i class="fas fa-link"></i> GL-MIS Mappings
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-card-value" style="color: #27ae60;">3</div>
+            <div class="stat-card-label">
+                <i class="fas fa-cube"></i> Phases
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="stat-card-value" style="color: #e74c3c;">✓</div>
+            <div class="stat-card-label">
+                <i class="fas fa-check"></i> Status: Ready
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Periods -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-history"></i> Recent Periods
+    </div>
+    <div class="card-body">
+        {% if periods %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Period Name</th>
+                            <th>Period Date</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for period in periods[:5] %}
+                        <tr>
+                            <td>
+                                <strong>{{ period.period_name }}</strong>
+                            </td>
+                            <td>{{ period.period_date }}</td>
+                            <td>
+                                <small class="text-muted">{{ period.created_at }}</small>
+                            </td>
+                            <td>
+                                <a href="/final-trial-balance?period_id={{ period.period_id }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No periods created yet.
+                <a href="/period-management" class="alert-link">Create your first period</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-plus" style="font-size: 2rem; color: #3498db; margin-bottom: 1rem;"></i>
+                <h5>Create Period</h5>
+                <p class="text-muted">Add a new financial period</p>
+                <a href="/period-management" class="btn btn-primary btn-sm">Go to Period Management</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-file-upload" style="font-size: 2rem; color: #27ae60; margin-bottom: 1rem;"></i>
+                <h5>Import Trial Balance</h5>
+                <p class="text-muted">Upload TB from D365</p>
+                <a href="/trial-balance-import" class="btn btn-primary btn-sm">Go to Import</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle" style="font-size: 2rem; color: #e74c3c; margin-bottom: 1rem;"></i>
+                <h5>View Final TB</h5>
+                <p class="text-muted">See calculated results</p>
+                <a href="/final-trial-balance" class="btn btn-primary btn-sm">Go to Final TB</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Overview -->
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-star"></i> Platform Features
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6 style="color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="fas fa-cube"></i> Phase 1: Core
+                </h6>
+                <ul style="list-style: none; padding: 0;">
+                    <li><i class="fas fa-check text-success"></i> Trial Balance Import</li>
+                    <li><i class="fas fa-check text-success"></i> GL-MIS Mapping</li>
+                    <li><i class="fas fa-check text-success"></i> GL Provisions</li>
+                    <li><i class="fas fa-check text-success"></i> Final Closing</li>
+                    <li><i class="fas fa-check text-success"></i> MIS Summary</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 style="color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="fas fa-cube"></i> Phase 2: Expense
+                </h6>
+                <ul style="list-style: none; padding: 0;">
+                    <li><i class="fas fa-check text-success"></i> Expense Schedule</li>
+                    <li><i class="fas fa-check text-success"></i> Expense Pivot</li>
+                    <li><i class="fas fa-check text-success"></i> Vendor Matching</li>
+                    <li><i class="fas fa-check text-success"></i> Provisions</li>
+                    <li><i class="fas fa-check text-success"></i> GL Linking</li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6 style="color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="fas fa-cube"></i> Phase 3: Reporting
+                </h6>
+                <ul style="list-style: none; padding: 0;">
+                    <li><i class="fas fa-check text-success"></i> Income Statement</li>
+                    <li><i class="fas fa-check text-success"></i> Balance Sheet</li>
+                    <li><i class="fas fa-check text-success"></i> Ratios & Analytics</li>
+                    <li><i class="fas fa-check text-success"></i> Variance Analysis</li>
+                    <li><i class="fas fa-check text-success"></i> Dashboard</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e0e0e0; text-align: center; color: #999;">
+    <p>
+        <i class="fas fa-copyright"></i> 2026 TJC Finance MIS |
+        <strong>Version 1.0</strong> |
+        All 3 Phases Complete ✓
+    </p>
+</div>
+{% endblock %}

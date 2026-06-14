@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}GL Mapping - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 style="color: #fff; margin-bottom: 25px;">
+        <i class="bi bi-diagram-3"></i> GL to MIS Mapping
+    </h1>
+
+    <div class="row">
+        <!-- MANUAL ENTRY -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-plus-circle"></i> Add GL Mapping
+                </div>
+                <div class="card-body">
+                    <form id="glMappingForm">
+                        <div class="mb-3">
+                            <label class="form-label">GL Code</label>
+                            <input type="text" class="form-control" id="glCode" placeholder="e.g., 1010" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">GL Description</label>
+                            <input type="text" class="form-control" id="glDesc" placeholder="e.g., Cash in Hand" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">MIS Category</label>
+                            <select class="form-select" id="misCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Assets">Assets</option>
+                                <option value="Liabilities">Liabilities</option>
+                                <option value="Equity">Equity</option>
+                                <option value="Revenue">Revenue</option>
+                                <option value="Expenses">Expenses</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">MIS Subcategory</label>
+                            <input type="text" class="form-control" id="misSubcategory" placeholder="e.g., Current Assets">
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100" onclick="addGLMapping()">
+                            <i class="bi bi-check-circle"></i> Add Mapping
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- BULK UPLOAD -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-cloud-upload"></i> Bulk Upload
+                </div>
+                <div class="card-body">
+                    <div id="uploadArea" style="border: 2px dashed var(--primary-purple); border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; background: rgba(157, 78, 221, 0.05); margin-bottom: 15px;">
+                        <i class="bi bi-file-earmark-arrow-up" style="font-size: 30px; color: var(--primary-purple); display: block; margin-bottom: 10px;"></i>
+                        <p style="font-size: 12px; margin: 0;">Click to upload GL mapping file</p>
+                        <input type="file" id="glFile" accept=".xlsx,.xls,.csv" style="display: none;">
+                    </div>
+
+                    <button class="btn btn-primary w-100 btn-sm" onclick="uploadGLFile()">
+                        <i class="bi bi-upload"></i> Upload File
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAPPINGS LIST -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-list-ul"></i> All GL Mappings ({{ mappings|length }})
+                </div>
+                <div class="card-body">
+                    {% if mappings %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>GL Code</th>
+                                    <th>Description</th>
+                                    <th>MIS Category</th>
+                                    <th>MIS Subcategory</th>
+                                    <th>Created</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for mapping in mappings %}
+                                <tr>
+                                    <td><strong>{{ mapping.gl_code }}</strong></td>
+                                    <td style="font-size: 12px;">{{ mapping.gl_description }}</td>
+                                    <td><span class="badge" style="background: linear-gradient(135deg, var(--primary-cyan), #06b6d4);">{{ mapping.mis_category }}</span></td>
+                                    <td style="font-size: 12px;">{{ mapping.mis_subcategory }}</td>
+                                    <td style="font-size: 11px;">{{ mapping.created_at[:10] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 40px; color: var(--primary-purple); opacity: 0.5; display: block; margin-bottom: 15px;"></i>
+                        <p style="color: rgba(255, 255, 255, 0.6);">No GL mappings yet. Create one to get started.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('uploadArea').addEventListener('click', function() {
+    document.getElementById('glFile').click();
+});
+
+function addGLMapping() {
+    const glCode = document.getElementById('glCode').value;
+    const glDesc = document.getElementById('glDesc').value;
+    const misCategory = document.getElementById('misCategory').value;
+    const misSubcategory = document.getElementById('misSubcategory').value;
+
+    if (!glCode || !glDesc || !misCategory) {
+        alert('Please fill required fields');
+        return;
+    }
+
+    fetch('/gl-mapping/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            gl_code: glCode,
+            gl_description: glDesc,
+            mis_category: misCategory,
+            mis_subcategory: misSubcategory
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+
+function uploadGLFile() {
+    const fileInput = document.getElementById('glFile');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert('Please select a file');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('/gl-mapping/bulk-upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+</script>
+{% endblock %}

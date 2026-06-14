@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Accruals - {{ period.period_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 style="color: #fff; margin-bottom: 25px;">
+        <i class="bi bi-percent"></i> Expense Accruals - {{ period.period_name }}
+    </h1>
+
+    <div class="row">
+        <!-- CREATE PROVISION -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-plus-circle"></i> Create Accrual
+                </div>
+                <div class="card-body">
+                    <form id="provisionForm">
+                        <div class="mb-3">
+                            <label class="form-label">Vendor Name</label>
+                            <select class="form-select" id="vendorName" required>
+                                <option value="">Select Vendor</option>
+                                {% for row in pivot %}
+                                <option value="{{ row.vendor_name }}">{{ row.vendor_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Amount</label>
+                            <input type="number" class="form-control" id="currentAmount" placeholder="0.00" step="0.01" required>
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100" onclick="createProvision()">
+                            <i class="bi bi-check-circle"></i> Create Accrual
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROVISIONS LIST -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-list-ul"></i> Vendor Accruals
+                </div>
+                <div class="card-body">
+                    {% if provisions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>GL Code</th>
+                                    <th>Current Amount</th>
+                                    <th>Suggested Amount</th>
+                                    <th>Accrued Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prov in provisions %}
+                                <tr>
+                                    <td><strong>{{ prov.vendor_name }}</strong></td>
+                                    <td>{{ prov.gl_code }}</td>
+                                    <td>{{ "₹{:,.2f}".format(prov.current_amount) }}</td>
+                                    <td style="color: var(--primary-cyan);">{{ "₹{:,.2f}".format(prov.suggested_amount) }}</td>
+                                    <td><input type="number" class="form-control form-control-sm" value="{{ prov.accrued_amount or prov.suggested_amount }}" step="0.01" style="width: 120px;"></td>
+                                    <td><span class="badge badge-{{ 'success' if prov.status == 'approved' else 'warning' }}">{{ prov.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 40px; color: var(--primary-purple); opacity: 0.5; display: block; margin-bottom: 15px;"></i>
+                        <p style="color: rgba(255, 255, 255, 0.6);">No accruals created yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function createProvision() {
+    const vendorName = document.getElementById('vendorName').value;
+    const currentAmount = parseFloat(document.getElementById('currentAmount').value);
+
+    if (!vendorName || !currentAmount) {
+        alert('Please fill all fields');
+        return;
+    }
+
+    // Get vendor data from pivot
+    const vendorData = {{ pivot|tojson }}.find(v => v.vendor_name === vendorName);
+
+    if (!vendorData) {
+        alert('Vendor not found');
+        return;
+    }
+
+    fetch('/period/{{ period.id }}/expense-provisions/create', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            vendor_name: vendorName,
+            vendor_code: vendorData.vendor_code,
+            gl_code: vendorData.gl_code,
+            account_name: vendorData.account_name,
+            description: 'Accrual for ' + vendorName,
+            current_amount: currentAmount
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Accrual created successfully!\nSuggested amount: ' + data.provision.suggested_amount);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Trial Balance - {{ period.period_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 style="color: #fff; margin-bottom: 25px;">
+        <i class="bi bi-file-earmark"></i> Trial Balance - {{ period.period_name }}
+    </h1>
+
+    <div class="row">
+        <!-- UPLOAD SECTION -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-cloud-upload"></i> Upload Trial Balance
+                </div>
+                <div class="card-body">
+                    <div id="uploadArea" class="upload-area" style="border: 2px dashed var(--primary-pink); border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; background: rgba(255, 0, 110, 0.05);">
+                        <i class="bi bi-file-earmark-arrow-up" style="font-size: 40px; color: var(--primary-pink); display: block; margin-bottom: 15px;"></i>
+                        <p style="margin-bottom: 10px;">Drop your Excel file here or click to select</p>
+                        <p style="font-size: 12px; color: rgba(255, 255, 255, 0.6);">Supports: .xlsx, .xls, .csv</p>
+                        <input type="file" id="tbFile" accept=".xlsx,.xls,.csv" style="display: none;">
+                    </div>
+
+                    <button class="btn btn-primary w-100 mt-3" onclick="uploadTrialBalance()">
+                        <i class="bi bi-upload"></i> Upload & Process
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREVIEW SECTION -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-table"></i> Uploaded Records
+                </div>
+                <div class="card-body">
+                    {% if tb_data %}
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>GL Code</th>
+                                    <th>Description</th>
+                                    <th>Opening Balance</th>
+                                    <th>Debits</th>
+                                    <th>Credits</th>
+                                    <th>Closing Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in tb_data %}
+                                <tr>
+                                    <td><strong>{{ record.gl_code }}</strong></td>
+                                    <td style="font-size: 12px;">{{ record.gl_description }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.opening_balance) }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.debits) }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.credits) }}</td>
+                                    <td><strong>{{ "₹{:,.2f}".format(record.closing_balance) }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="font-size: 12px; color: var(--primary-green); margin-top: 15px;">
+                        <i class="bi bi-check-circle"></i> {{ tb_data|length }} records loaded
+                    </p>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 40px; color: var(--primary-purple); opacity: 0.5; display: block; margin-bottom: 15px;"></i>
+                        <p style="color: rgba(255, 255, 255, 0.6);">No trial balance data uploaded yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('uploadArea').addEventListener('click', function() {
+    document.getElementById('tbFile').click();
+});
+
+document.getElementById('tbFile').addEventListener('change', function(e) {
+    if (e.target.files.length > 0) {
+        uploadTrialBalance();
+    }
+});
+
+function uploadTrialBalance() {
+    const fileInput = document.getElementById('tbFile');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert('Please select a file');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('/period/{{ period.id }}/trial-balance/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}

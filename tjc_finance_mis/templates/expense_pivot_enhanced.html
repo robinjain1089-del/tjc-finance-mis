@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Pivot with Auto-Suggestions - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-chart-bar"></i> Expense Pivot & Auto-Suggestions
+    </h1>
+    <p class="page-subtitle">Month-wise expense analysis with intelligent provision suggestions</p>
+</div>
+
+<!-- Period Selector -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Select Period & Load Pivot
+    </div>
+    <div class="card-body">
+        <label class="form-label">Select a Period:</label>
+        <div class="row g-2">
+            {% for period in periods %}
+            <div class="col-md-auto">
+                <button class="btn btn-outline-primary" onclick="loadPivotDirect({{ period.period_id }})">
+                    <i class="fas fa-calendar"></i> {{ period.period_name }}
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Expense Pivot Table -->
+{% if pivot_data %}
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-table"></i> Expense Schedule - Month-wise Breakdown
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>GL Code</th>
+                        <th>Account Name</th>
+                        <th>Vendor Name</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pivot_data %}
+                    <tr>
+                        <td><strong>{{ row.gl_code }}</strong></td>
+                        <td>{{ row.account_name }}</td>
+                        <td>{{ row.vendor_name }}</td>
+                        <td class="text-end">{{ "%.2f"|format(row.total_amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Auto-Suggested Provisions -->
+{% if suggested_provisions %}
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-lightbulb"></i> Auto-Suggested Provisions ({{ suggested_provisions|length }} items)
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-robot"></i> <strong>Smart Suggestions:</strong> Based on comparison with previous month(s), the system suggests provisions for expenses that haven't arrived yet.
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>GL Code</th>
+                        <th>Account</th>
+                        <th>Vendor</th>
+                        <th class="text-end">Suggested Amount</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prov in suggested_provisions %}
+                    <tr>
+                        <td><strong>{{ prov.gl_code }}</strong></td>
+                        <td>{{ prov.account_name }}</td>
+                        <td>{{ prov.vendor_name }}</td>
+                        <td class="text-end" style="color: #10b981; font-weight: 700;">{{ "%.2f"|format(prov.suggested_amount) }}</td>
+                        <td><small>{{ prov.reason }}</small></td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="acceptProvision('{{ prov.gl_code }}', '{{ prov.account_name }}', '{{ prov.vendor_name }}', {{ prov.suggested_amount }})">
+                                <i class="fas fa-check"></i> Accept
+                            </button>
+                            <button class="btn btn-sm btn-warning" onclick="editProvision('{{ prov.vendor_name }}', {{ prov.suggested_amount }})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Buttons -->
+        <div style="margin-top: 1.5rem;">
+            <button class="btn btn-success" onclick="acceptAllProvisions()">
+                <i class="fas fa-check-double"></i> Accept All Suggestions
+            </button>
+            <button class="btn btn-primary" onclick="proceedToGLProvisioning()">
+                <i class="fas fa-arrow-right"></i> Proceed to GL Provisioning
+            </button>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-info-circle"></i> Information
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            Select a period above to view expense pivot and auto-suggested provisions.
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Accepted Provisions Summary -->
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-clipboard-list"></i> Accepted Provisions Summary
+    </div>
+    <div class="card-body">
+        <div id="acceptedSummary" class="alert alert-info">
+            <i class="fas fa-check"></i> Accepted provisions will be added to GL Provisioning
+        </div>
+        <div id="acceptedList" style="margin-top: 1rem;"></div>
+    </div>
+</div>
+
+<script>
+let acceptedProvisions = [];
+
+function loadPivotDirect(periodId) {
+    console.log('Loading pivot for period:', periodId);
+    window.location.href = '/expense-pivot?period_id=' + periodId;
+}
+
+function acceptProvision(glCode, accountName, vendor, amount) {
+    acceptedProvisions.push({
+        gl_code: glCode,
+        account_name: accountName,
+        vendor_name: vendor,
+        amount: amount
+    });
+    updateAcceptedList();
+    alert('✓ Accepted: ' + vendor + ' (' + amount.toFixed(2) + ')');
+}
+
+function editProvision(vendor, amount) {
+    const newAmount = prompt('Edit provision amount for ' + vendor + ':', amount.toFixed(2));
+    if (newAmount !== null) {
+        acceptProvisions.push({
+            vendor_name: vendor,
+            amount: parseFloat(newAmount)
+        });
+        updateAcceptedList();
+        alert('✓ Updated provision for: ' + vendor);
+    }
+}
+
+function acceptAllProvisions() {
+    const suggestions = document.querySelectorAll('tbody tr');
+    suggestions.forEach(row => {
+        const glCode = row.cells[0].textContent.trim();
+        const account = row.cells[1].textContent.trim();
+        const vendor = row.cells[2].textContent.trim();
+        const amount = parseFloat(row.cells[3].textContent.trim());
+
+        acceptedProvisions.push({
+            gl_code: glCode,
+            account_name: account,
+            vendor_name: vendor,
+            amount: amount
+        });
+    });
+    updateAcceptedList();
+    alert('✓ All ' + acceptedProvisions.length + ' suggestions accepted!');
+}
+
+function updateAcceptedList() {
+    const list = document.getElementById('acceptedList');
+    if (acceptedProvisions.length > 0) {
+        let html = '<strong>' + acceptedProvisions.length + ' Provisions Accepted:</strong><br>';
+        acceptedProvisions.forEach(p => {
+            html += '• ' + p.vendor_name + ': ' + p.amount.toFixed(2) + '<br>';
+        });
+        list.innerHTML = html;
+    }
+}
+
+function proceedToGLProvisioning() {
+    if (acceptedProvisions.length === 0) {
+        alert('No provisions accepted yet!');
+        return;
+    }
+
+    const periodId = document.getElementById('periodSelect').value;
+    // Store in session or pass via URL
+    sessionStorage.setItem('acceptedProvisions', JSON.stringify(acceptedProvisions));
+    window.location.href = '/gl-provisions?period_id=' + periodId + '&auto_fill=true';
+}
+</script>
+{% endblock %}

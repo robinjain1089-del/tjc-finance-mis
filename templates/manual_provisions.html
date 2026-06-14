@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Manual Adjustments - {{ period.period_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 style="color: #fff; margin-bottom: 25px;">
+        <i class="bi bi-calculator"></i> Manual Adjustments - {{ period.period_name }}
+    </h1>
+
+    <div class="row">
+        <!-- CREATE ADJUSTMENT -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-plus-circle"></i> Create Adjustment
+                </div>
+                <div class="card-body">
+                    <form id="adjustmentForm">
+                        <div class="mb-3">
+                            <label class="form-label">Adjustment Type</label>
+                            <select class="form-select" id="adjType" required>
+                                <option value="">Select Type</option>
+                                <option value="Depreciation">Depreciation</option>
+                                <option value="Bad Debt">Bad Debt Provision</option>
+                                <option value="Inventory">Inventory Provision</option>
+                                <option value="Tax">Tax Adjustment</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <input type="text" class="form-control" id="adjDesc" placeholder="e.g., Q2 2026 Depreciation" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Debit GL Code</label>
+                            <select class="form-select" id="debitGL" required>
+                                <option value="">Select GL Code</option>
+                                {% for mapping in mappings %}
+                                <option value="{{ mapping.gl_code }}">{{ mapping.gl_code }} - {{ mapping.gl_description }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Credit GL Code</label>
+                            <select class="form-select" id="creditGL" required>
+                                <option value="">Select GL Code</option>
+                                {% for mapping in mappings %}
+                                <option value="{{ mapping.gl_code }}">{{ mapping.gl_code }} - {{ mapping.gl_description }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Amount</label>
+                            <input type="number" class="form-control" id="adjAmount" placeholder="0.00" step="0.01" required>
+                        </div>
+
+                        <button type="button" class="btn btn-primary w-100" onclick="createAdjustment()">
+                            <i class="bi bi-check-circle"></i> Create
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADJUSTMENTS LIST -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-list-ul"></i> Manual Adjustments
+                </div>
+                <div class="card-body">
+                    {% if provisions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Description</th>
+                                    <th>Debit GL</th>
+                                    <th>Credit GL</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prov in provisions %}
+                                <tr>
+                                    <td><strong>{{ prov.provision_type }}</strong></td>
+                                    <td style="font-size: 12px;">{{ prov.description }}</td>
+                                    <td>{{ prov.debit_gl_code }}</td>
+                                    <td>{{ prov.credit_gl_code }}</td>
+                                    <td>{{ "₹{:,.2f}".format(prov.debit_amount) }}</td>
+                                    <td><span class="badge badge-warning">{{ prov.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 40px; color: var(--primary-purple); opacity: 0.5; display: block; margin-bottom: 15px;"></i>
+                        <p style="color: rgba(255, 255, 255, 0.6);">No adjustments created yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function createAdjustment() {
+    const adjType = document.getElementById('adjType').value;
+    const adjDesc = document.getElementById('adjDesc').value;
+    const debitGL = document.getElementById('debitGL').value;
+    const creditGL = document.getElementById('creditGL').value;
+    const adjAmount = parseFloat(document.getElementById('adjAmount').value);
+
+    if (!adjType || !adjDesc || !debitGL || !creditGL || !adjAmount) {
+        alert('Please fill all fields');
+        return;
+    }
+
+    fetch('/period/{{ period.id }}/manual-provisions/create', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            provision_type: adjType,
+            description: adjDesc,
+            debit_gl_code: debitGL,
+            debit_account: document.querySelector(`option[value="${debitGL}"]`).text,
+            credit_gl_code: creditGL,
+            credit_account: document.querySelector(`option[value="${creditGL}"]`).text,
+            debit_amount: adjAmount
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Adjustment created successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+</script>
+{% endblock %}
