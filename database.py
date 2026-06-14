@@ -20,11 +20,11 @@ class TJCFinanceDB:
 
         Args:
             db_path: Path to SQLite database file
-                    Default: \\tjc-finance-share\Finance\tjc_mis\tjc_finance_mis.db
+                    Default: OneDrive - Vaibhav Global Limited/Documents/Claude/Projects/TJC Finance MIS/tjc_finance_mis.db
         """
         if db_path is None:
-            # Shared drive path - accessible by all team members
-            db_path = r"\\tjc-finance-share\Finance\tjc_mis\tjc_finance_mis.db"
+            # OneDrive path - accessible by all team members with OneDrive sync
+            db_path = os.path.join(os.path.dirname(__file__), 'tjc_finance_mis.db')
 
         self.db_path = db_path
         self.ensure_db_exists()
@@ -354,22 +354,45 @@ class TJCFinanceDB:
     # ========== TRIAL BALANCE IMPORT ==========
 
     def import_trial_balance(self, period_id, df, uploaded_by):
-        """Import trial balance from DataFrame"""
+        """Import trial balance from DataFrame with flexible column mapping"""
         conn = self.get_connection()
         cursor = conn.cursor()
+
+        # Handle multiple column name variations
+        col_mapping = {
+            'GL Code': ['GL Code', 'gl_code', 'GL_CODE', 'MainAccount', 'main_account', 'MAIN_ACCOUNT', 'Account Code', 'account_code'],
+            'GL Description': ['GL Description', 'gl_description', 'GL_DESCRIPTION', 'Name', 'name', 'NAME', 'Account Name', 'account_name'],
+            'Opening Balance': ['Opening Balance', 'opening_balance', 'OPENING_BALANCE', 'Opening balance', 'opening balance'],
+            'Debits': ['Debits', 'debits', 'DEBITS', 'Debit', 'debit', 'DEBIT'],
+            'Credits': ['Credits', 'credits', 'CREDITS', 'Credit', 'credit', 'CREDIT'],
+            'Closing Balance': ['Closing Balance', 'closing_balance', 'CLOSING_BALANCE', 'Closing balance', 'closing balance']
+        }
+
+        # Normalize column names
+        normalized_df = df.copy()
+        for std_name, variations in col_mapping.items():
+            for col in df.columns:
+                if col in variations:
+                    normalized_df = normalized_df.rename(columns={col: std_name})
+                    break
 
         # Delete existing data for this period
         cursor.execute('DELETE FROM trial_balance_raw WHERE period_id = ?', (period_id,))
 
         # Insert new data
-        for idx, row in df.iterrows():
+        for idx, row in normalized_df.iterrows():
             cursor.execute('''
                 INSERT INTO trial_balance_raw
                 (period_id, gl_code, gl_description, opening_balance, debits, credits, closing_balance, uploaded_by)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ''', (period_id, row['GL Code'], row['GL Description'],
-                  row.get('Opening Balance', 0), row.get('Debits', 0),
-                  row.get('Credits', 0), row.get('Closing Balance', 0), uploaded_by))
+            ''', (period_id,
+                  row.get('GL Code', ''),
+                  row.get('GL Description', ''),
+                  row.get('Opening Balance', 0),
+                  row.get('Debits', 0),
+                  row.get('Credits', 0),
+                  row.get('Closing Balance', 0),
+                  uploaded_by))
 
         conn.commit()
         conn.close()
