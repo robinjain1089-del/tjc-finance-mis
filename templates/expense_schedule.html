@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Schedule - {{ period.period_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 style="color: #fff; margin-bottom: 25px;">
+        <i class="bi bi-receipt"></i> Expense Schedule - {{ period.period_name }}
+    </h1>
+
+    <div class="row">
+        <!-- UPLOAD SECTION -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-cloud-upload"></i> Upload Expenses
+                </div>
+                <div class="card-body">
+                    <div id="uploadArea" class="upload-area" style="border: 2px dashed var(--primary-orange); border-radius: 10px; padding: 30px; text-align: center; cursor: pointer; background: rgba(255, 190, 11, 0.05);">
+                        <i class="bi bi-file-earmark-arrow-up" style="font-size: 40px; color: var(--primary-orange); display: block; margin-bottom: 15px;"></i>
+                        <p style="margin-bottom: 10px;">Drop your Excel file here</p>
+                        <p style="font-size: 12px; color: rgba(255, 255, 255, 0.6);">Supports: .xlsx, .xls, .csv</p>
+                        <input type="file" id="expenseFile" accept=".xlsx,.xls,.csv" style="display: none;">
+                    </div>
+
+                    <button class="btn btn-primary w-100 mt-3" onclick="uploadExpenses()">
+                        <i class="bi bi-upload"></i> Upload
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PIVOT VIEW -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-diagram-3"></i> Expense Summary by Vendor
+                </div>
+                <div class="card-body">
+                    {% if pivot_data %}
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Vendor Name</th>
+                                    <th>GL Code</th>
+                                    <th>Account</th>
+                                    <th>Items</th>
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in pivot_data %}
+                                <tr>
+                                    <td><strong>{{ row.vendor_name }}</strong></td>
+                                    <td>{{ row.gl_code }}</td>
+                                    <td style="font-size: 12px;">{{ row.account_name }}</td>
+                                    <td><span class="badge badge-primary">{{ row.count }}</span></td>
+                                    <td><strong>{{ "₹{:,.2f}".format(row.total_amount) }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 40px; color: var(--primary-purple); opacity: 0.5; display: block; margin-bottom: 15px;"></i>
+                        <p style="color: rgba(255, 255, 255, 0.6);">No expense data uploaded yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAILED VIEW -->
+    {% if exp_data %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-list-ul"></i> All Expense Records
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>GL Code</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in exp_data %}
+                                <tr>
+                                    <td><strong>{{ record.vendor_name }}</strong></td>
+                                    <td>{{ record.gl_code }}</td>
+                                    <td style="font-size: 12px;">{{ record.description }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.amount) }}</td>
+                                    <td><span class="badge badge-success">{{ record.payment_status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('uploadArea').addEventListener('click', function() {
+    document.getElementById('expenseFile').click();
+});
+
+document.getElementById('expenseFile').addEventListener('change', function(e) {
+    if (e.target.files.length > 0) {
+        uploadExpenses();
+    }
+});
+
+function uploadExpenses() {
+    const fileInput = document.getElementById('expenseFile');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert('Please select a file');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    fetch('/period/{{ period.id }}/expense-schedule/upload', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    });
+}
+</script>
+{% endblock %}

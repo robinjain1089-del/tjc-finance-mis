@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}{{ period.period_name }} - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- PAGE HEADER -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 style="color: #fff; font-weight: 700; margin-bottom: 5px;">
+                <i class="bi bi-calendar-event"></i> {{ period.period_name }}
+            </h1>
+            <p style="color: var(--primary-cyan); font-size: 13px;">
+                <i class="bi bi-info-circle"></i> Month {{ period.month }}, Year {{ period.year }} | Status:
+                {% if period.status == 'open' %}
+                <span class="badge badge-success">Open</span>
+                {% else %}
+                <span class="badge badge-warning">Closed</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- STATISTICS CARDS -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-file-earmark"></i> Trial Balance</h5>
+                <div class="stat-value">{{ stats.tb_records }}</div>
+                <p style="font-size: 11px; margin-top: 8px; color: rgba(255, 255, 255, 0.6);">Records Uploaded</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-receipt"></i> Expenses</h5>
+                <div class="stat-value">{{ "₹{:,.0f}".format(stats.total_expenses) }}</div>
+                <p style="font-size: 11px; margin-top: 8px; color: rgba(255, 255, 255, 0.6);">Total Amount</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-percent"></i> Provisions</h5>
+                <div class="stat-value">{{ stats.expense_provisions }}</div>
+                <p style="font-size: 11px; margin-top: 8px; color: rgba(255, 255, 255, 0.6);">Accruals Created</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-calculator"></i> Adjustments</h5>
+                <div class="stat-value">{{ stats.manual_provisions }}</div>
+                <p style="font-size: 11px; margin-top: 8px; color: rgba(255, 255, 255, 0.6);">Manual Entries</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACTIONS GRID -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-file-earmark-arrow-up"></i> Trial Balance
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p style="font-size: 13px; color: rgba(255, 255, 255, 0.8); flex-grow: 1;">
+                        Upload and manage your monthly trial balance data.
+                    </p>
+                    <a href="/period/{{ period.id }}/trial-balance" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-file-earmark-arrow-up"></i> Expense Schedule
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p style="font-size: 13px; color: rgba(255, 255, 255, 0.8); flex-grow: 1;">
+                        Upload vendor expenses and manage expense records.
+                    </p>
+                    <a href="/period/{{ period.id }}/expense-schedule" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-diagram-3"></i> GL Mapping
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p style="font-size: 13px; color: rgba(255, 255, 255, 0.8); flex-grow: 1;">
+                        Map GL codes to your MIS categories.
+                    </p>
+                    <a href="/gl-mapping" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> Configure
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-percent"></i> Expense Accruals
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p style="font-size: 13px; color: rgba(255, 255, 255, 0.8); flex-grow: 1;">
+                        Create vendor accruals with AI-suggested amounts.
+                    </p>
+                    <a href="/period/{{ period.id }}/expense-provisions" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> Create
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-calculator"></i> Manual Adjustments
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p style="font-size: 13px; color: rgba(255, 255, 255, 0.8); flex-grow: 1;">
+                        Add depreciation, bad debt, and other adjustments.
+                    </p>
+                    <a href="/period/{{ period.id }}/manual-provisions" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> Create
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <i class="bi bi-file-text"></i> Final Reports
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p style="font-size: 13px; color: rgba(255, 255, 255, 0.8); flex-grow: 1;">
+                        View final trial balance and financial reports.
+                    </p>
+                    <a href="/period/{{ period.id }}/final-trial-balance" class="btn btn-primary btn-sm">
+                        <i class="bi bi-arrow-right"></i> View
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKFLOW INFO -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-lightning-charge"></i> Monthly Workflow
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4" style="border-right: 1px solid rgba(255, 255, 255, 0.1);">
+                            <h5 style="color: var(--primary-cyan); margin-bottom: 10px;">Step 1: Upload Data</h5>
+                            <p style="font-size: 12px;">Upload trial balance and expense schedules from Excel</p>
+                        </div>
+                        <div class="col-md-4" style="border-right: 1px solid rgba(255, 255, 255, 0.1);">
+                            <h5 style="color: var(--primary-orange); margin-bottom: 10px;">Step 2: Create Provisions</h5>
+                            <p style="font-size: 12px;">Add accruals and manual adjustments as needed</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5 style="color: var(--primary-green); margin-bottom: 10px;">Step 3: Generate Reports</h5>
+                            <p style="font-size: 12px;">View final trial balance and aging analysis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

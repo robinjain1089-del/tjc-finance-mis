@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Final Trial Balance - {{ period.period_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 style="color: #fff; margin-bottom: 25px;">
+        <i class="bi bi-file-text"></i> Final Trial Balance - {{ period.period_name }}
+    </h1>
+
+    <!-- SUMMARY -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-calculator"></i> Total Debits</h5>
+                <div class="stat-value" style="font-size: 20px;">
+                    {{ "₹{:,.0f}".format(final_tb|map(attribute='debits')|sum) }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-calculator"></i> Total Credits</h5>
+                <div class="stat-value" style="font-size: 20px;">
+                    {{ "₹{:,.0f}".format(final_tb|map(attribute='credits')|sum) }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-percent"></i> Total Provisions</h5>
+                <div class="stat-value" style="font-size: 20px;">
+                    {{ "₹{:,.0f}".format(final_tb|map(attribute='provision_amount')|sum) }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <h5><i class="bi bi-check-circle"></i> GL Count</h5>
+                <div class="stat-value" style="font-size: 20px;">
+                    {{ final_tb|length }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL TB TABLE -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-table"></i> Final Trial Balance with Provisions
+                </div>
+                <div class="card-body">
+                    {% if final_tb %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>GL Code</th>
+                                    <th>Description</th>
+                                    <th>Opening Balance</th>
+                                    <th>Debits</th>
+                                    <th>Credits</th>
+                                    <th>Provisions</th>
+                                    <th>Closing Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in final_tb %}
+                                <tr>
+                                    <td><strong>{{ record.gl_code }}</strong></td>
+                                    <td style="font-size: 12px;">{{ record.gl_description }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.opening_balance) }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.debits) }}</td>
+                                    <td>{{ "₹{:,.2f}".format(record.credits) }}</td>
+                                    <td style="color: var(--primary-cyan); font-weight: 600;">
+                                        {{ "₹{:,.2f}".format(record.provision_amount) }}
+                                    </td>
+                                    <td><strong style="color: var(--primary-green);">{{ "₹{:,.2f}".format(record.closing_balance) }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr style="border-top: 2px solid var(--primary-pink);">
+                                    <th colspan="2">TOTAL</th>
+                                    <th>{{ "₹{:,.2f}".format(final_tb|map(attribute='opening_balance')|sum) }}</th>
+                                    <th>{{ "₹{:,.2f}".format(final_tb|map(attribute='debits')|sum) }}</th>
+                                    <th>{{ "₹{:,.2f}".format(final_tb|map(attribute='credits')|sum) }}</th>
+                                    <th style="color: var(--primary-cyan);">{{ "₹{:,.2f}".format(final_tb|map(attribute='provision_amount')|sum) }}</th>
+                                    <th>{{ "₹{:,.2f}".format(final_tb|map(attribute='closing_balance')|sum) }}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="bi bi-inbox" style="font-size: 40px; color: var(--primary-purple); opacity: 0.5; display: block; margin-bottom: 15px;"></i>
+                        <p style="color: rgba(255, 255, 255, 0.6);">Final trial balance will be calculated when you complete all provisions</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPORT OPTIONS -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-download"></i> Export Options
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-success" onclick="exportToExcel()">
+                        <i class="bi bi-file-earmark-excel"></i> Export to Excel
+                    </button>
+                    <button class="btn btn-warning" onclick="window.print()">
+                        <i class="bi bi-printer"></i> Print Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportToExcel() {
+    // Simple export to CSV
+    const table = document.querySelector('table');
+    let csv = [];
+
+    for (let row of table.rows) {
+        let rowData = [];
+        for (let cell of row.cells) {
+            rowData.push(cell.textContent.trim());
+        }
+        csv.push(rowData.join(','));
+    }
+
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'final_trial_balance_{{ period.period_name }}.csv';
+    a.click();
+}
+</script>
+{% endblock %}

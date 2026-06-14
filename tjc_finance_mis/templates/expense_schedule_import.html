@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Schedule Import - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-file-import"></i> Expense Schedule Import
+    </h1>
+    <p class="page-subtitle">Import vendor expense data for analysis</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-upload"></i> Upload Expense Schedule
+            </div>
+            <div class="card-body">
+                <form id="expenseForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Select Period</label>
+                        <select class="form-select" id="periodSelect" required>
+                            <option value="">-- Choose a period --</option>
+                            {% for period in periods %}
+                            <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Excel File (Expense Data)</label>
+                        <input type="file" class="form-control" id="excelFile" accept=".xlsx" required>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> File must contain vendor names, amounts, and dates
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-upload"></i> Import Expense Data
+                    </button>
+                </form>
+                <div id="messageBox" style="margin-top: 1.5rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-lightbulb"></i> File Format
+            </div>
+            <div class="card-body" style="font-size: 0.9rem;">
+                <p><strong>Required Columns:</strong></p>
+                <ul>
+                    <li>Vendor Name</li>
+                    <li>Amount</li>
+                    <li>Date</li>
+                    <li>Category (Optional)</li>
+                    <li>Description (Optional)</li>
+                </ul>
+                <hr>
+                <p class="text-muted">
+                    <i class="fas fa-file-excel"></i> Upload Excel files with expense records to analyze spending patterns.
+                </p>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+            <div class="card-header">
+                <i class="fas fa-check-circle"></i> Status
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Phase 2 - Expense Schedule analysis with vendor matching and spending insights.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('expenseForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const periodId = document.getElementById('periodSelect').value;
+    const file = document.getElementById('excelFile').files[0];
+    const messageBox = document.getElementById('messageBox');
+
+    if (!periodId || !file) {
+        messageBox.innerHTML = `<div class="alert alert-warning"><i class="fas fa-exclamation"></i> Please select period and file</div>`;
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('period_id', periodId);
+    formData.append('file', file);
+
+    fetch('/expense-schedule-import', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            messageBox.innerHTML = `<div class="alert alert-success"><i class="fas fa-check"></i> ${data.message}</div>`;
+            document.getElementById('expenseForm').reset();
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            messageBox.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> ${data.message}</div>`;
+        }
+    });
+});
+</script>
+{% endblock %}

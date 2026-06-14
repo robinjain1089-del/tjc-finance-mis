@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Income Statement - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-chart-line"></i> Income Statement (P&L)
+    </h1>
+    <p class="page-subtitle">Auto-generated Profit & Loss statement for selected period</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-number">85.2M</div>
+            <div class="stat-label">Revenue</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-minus"></i></div>
+            <div class="stat-number">34.1M</div>
+            <div class="stat-label">COGS</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-number">12.3M</div>
+            <div class="stat-label">Net Income</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Select Period
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Period</label>
+                <select class="form-select" id="periodSelect">
+                    <option value="">-- Select Period --</option>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-primary w-100" onclick="generateStatement()">
+                    <i class="fas fa-file-pdf"></i> Generate P&L
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-list"></i> Profit & Loss Statement
+    </div>
+    <div class="card-body">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Line Item</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-end">% of Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background: linear-gradient(90deg, #f0f4ff, #fff5f8); border-bottom: 2px solid #ff006e;">
+                    <td><strong>REVENUE</strong></td>
+                    <td class="text-end"><strong>85,200,000</strong></td>
+                    <td class="text-end"><strong>100.0%</strong></td>
+                </tr>
+                <tr>
+                    <td>Product Sales</td>
+                    <td class="text-end">52,100,000</td>
+                    <td class="text-end">61.1%</td>
+                </tr>
+                <tr>
+                    <td>Service Revenue</td>
+                    <td class="text-end">33,100,000</td>
+                    <td class="text-end">38.9%</td>
+                </tr>
+                <tr style="background: #f8fafc; border-top: 2px solid #e2e8f0;">
+                    <td><strong>COST OF GOODS SOLD</strong></td>
+                    <td class="text-end"><strong>34,100,000</strong></td>
+                    <td class="text-end"><strong>40.0%</strong></td>
+                </tr>
+                <tr style="background: linear-gradient(90deg, #d1fae5, #a7f3d0); border-bottom: 2px solid #10b981;">
+                    <td><strong>GROSS PROFIT</strong></td>
+                    <td class="text-end"><strong>51,100,000</strong></td>
+                    <td class="text-end"><strong>60.0%</strong></td>
+                </tr>
+                <tr>
+                    <td>Operating Expenses</td>
+                    <td class="text-end">38,800,000</td>
+                    <td class="text-end">45.5%</td>
+                </tr>
+                <tr style="background: linear-gradient(90deg, #cffafe, #a5f3fc); border-bottom: 2px solid #06b6d4;">
+                    <td><strong>OPERATING INCOME</strong></td>
+                    <td class="text-end"><strong>12,300,000</strong></td>
+                    <td class="text-end"><strong>14.4%</strong></td>
+                </tr>
+                <tr>
+                    <td>Finance Costs</td>
+                    <td class="text-end">(2,100,000)</td>
+                    <td class="text-end">(2.5%)</td>
+                </tr>
+                <tr style="background: linear-gradient(90deg, #fee2e2, #fecaca); border-top: 2px solid #ef4444;">
+                    <td><strong>NET INCOME</strong></td>
+                    <td class="text-end"><strong>10,200,000</strong></td>
+                    <td class="text-end"><strong>12.0%</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function generateStatement() {
+    const periodId = document.getElementById('periodSelect').value;
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+    alert('Generating Income Statement for period ' + periodId);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Period Management - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-calendar"></i> Period Management
+    </h1>
+    <p class="page-subtitle">Create and manage financial periods</p>
+</div>
+
+<div class="row">
+    <!-- Create Period Form -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-plus-circle"></i> Create New Period
+            </div>
+            <div class="card-body">
+                <form id="periodForm">
+                    <div class="mb-3">
+                        <label class="form-label">Period Name</label>
+                        <input type="text" class="form-control" id="periodName" placeholder="e.g., 2026-03" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Period Date</label>
+                        <input type="date" class="form-control" id="periodDate" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-check"></i> Create Period
+                    </button>
+                </form>
+                <div id="messageBox" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Existing Periods -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-list"></i> Existing Periods
+            </div>
+            <div class="card-body">
+                {% if periods %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for period in periods %}
+                                <tr>
+                                    <td><strong>{{ period.period_name }}</strong></td>
+                                    <td>{{ period.period_date }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> No periods created yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('periodForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const periodName = document.getElementById('periodName').value;
+    const periodDate = document.getElementById('periodDate').value;
+
+    fetch('/period-management', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            period_name: periodName,
+            period_date: periodDate
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        const messageBox = document.getElementById('messageBox');
+        if (data.success) {
+            messageBox.innerHTML = `<div class="alert alert-success"><i class="fas fa-check"></i> ${data.message}</div>`;
+            document.getElementById('periodForm').reset();
+            setTimeout(() => location.reload(), 1500);
+        } else {
+            messageBox.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> ${data.message}</div>`;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Trial Balance Import - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-upload"></i> Trial Balance Import
+    </h1>
+    <p class="page-subtitle">Upload trial balance from D365 Excel file</p>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-file-upload"></i> Upload Trial Balance
+            </div>
+            <div class="card-body">
+                <form id="importForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Select Period</label>
+                        <select class="form-select" id="periodSelect" required>
+                            <option value="">-- Choose a period --</option>
+                            {% for period in periods %}
+                            <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Excel File (TB-UK sheet)</label>
+                        <input type="file" class="form-control" id="excelFile" accept=".xlsx" required>
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle"></i> File must contain TB-UK sheet with trial balance data
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100" id="importBtn">
+                        <i class="fas fa-upload"></i> Import Trial Balance
+                    </button>
+                </form>
+
+                <div id="messageBox" style="margin-top: 1.5rem;"></div>
+                <div id="progressBox" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-lightbulb"></i> Instructions
+            </div>
+            <div class="card-body" style="font-size: 0.9rem;">
+                <ol>
+                    <li>Create a period first in Period Management</li>
+                    <li>Select the period from dropdown</li>
+                    <li>Choose your Trial Balance Excel file</li>
+                    <li>File must have <strong>TB-UK</strong> sheet</li>
+                    <li>Click Import</li>
+                    <li>Success message confirms import</li>
+                </ol>
+                <hr>
+                <p class="text-muted">
+                    <i class="fas fa-file-excel"></i> <strong>File Format:</strong><br>
+                    TB-UK sheet with columns:<br>
+                    GL Code, GL Name, Opening Balance, Debit, Credit, Closing Balance
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('importForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const periodId = document.getElementById('periodSelect').value;
+    const file = document.getElementById('excelFile').files[0];
+    const messageBox = document.getElementById('messageBox');
+    const progressBox = document.getElementById('progressBox');
+    const importBtn = document.getElementById('importBtn');
+
+    if (!file) {
+        messageBox.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> Please select a file</div>`;
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('period_id', periodId);
+    formData.append('file', file);
+
+    importBtn.disabled = true;
+    progressBox.innerHTML = `<div class="spinner-border spinner-border-sm text-primary me-2"></div><span>Importing...</span>`;
+
+    fetch('/trial-balance-import', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        progressBox.innerHTML = '';
+        if (data.success) {
+            messageBox.innerHTML = `<div class="alert alert-success"><i class="fas fa-check"></i> ${data.message}</div>`;
+            document.getElementById('importForm').reset();
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            messageBox.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> ${data.message}</div>`;
+        }
+    })
+    .catch(error => {
+        progressBox.innerHTML = '';
+        messageBox.innerHTML = `<div class="alert alert-danger"><i class="fas fa-times"></i> Error: ${error.message}</div>`;
+    })
+    .finally(() => {
+        importBtn.disabled = false;
+    });
+});
+</script>
+{% endblock %}

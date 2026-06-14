@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Final Trial Balance - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-check-circle"></i> Final Trial Balance
+    </h1>
+    <p class="page-subtitle">View trial balance with provisions applied</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Select Period & Calculate
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Select Period</label>
+                <select class="form-select" id="periodSelect" required>
+                    <option value="">-- Choose a period --</option>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-primary w-100" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> Calculate Final Trial Balance
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="resultsContainer" style="margin-top: 2rem;"></div>
+
+<script>
+document.getElementById('calculateBtn').addEventListener('click', function() {
+    const periodId = document.getElementById('periodSelect').value;
+
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+
+    const resultsContainer = document.getElementById('resultsContainer');
+    resultsContainer.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>';
+
+    fetch(`/api/mis-summary/${periodId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let html = `
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-table"></i> Final Trial Balance Results
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>GL Code</th>
+                                            <th>GL Name</th>
+                                            <th class="text-end">Raw Closing</th>
+                                            <th class="text-end">Provision</th>
+                                            <th class="text-end">Final Closing</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                `;
+
+                let totalRaw = 0;
+                let totalProvision = 0;
+                let totalFinal = 0;
+
+                if (data.data && data.data.length > 0) {
+                    data.data.forEach(row => {
+                        const glCode = row['GL Code'] || '';
+                        const glName = row['GL Name'] || '';
+                        const rawClosing = parseFloat(row['Raw Closing'] || 0);
+                        const provision = parseFloat(row['Provision'] || 0);
+                        const finalClosing = rawClosing + provision;
+
+                        totalRaw += rawClosing;
+                        totalProvision += provision;
+                        totalFinal += finalClosing;
+
+                        html += `
+                            <tr>
+                                <td><strong>${glCode}</strong></td>
+                                <td>${glName}</td>
+                                <td class="text-end">${rawClosing.toFixed(2)}</td>
+                                <td class="text-end"><span style="color: #ff006e; font-weight: 600;">+ ${provision.toFixed(2)}</span></td>
+                                <td class="text-end"><strong style="color: #00d084;">${finalClosing.toFixed(2)}</strong></td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `
+                        <tr style="background: linear-gradient(90deg, #f0f4ff, #fff5f8); border-top: 3px solid #ff006e;">
+                            <td colspan="2"><strong>TOTAL</strong></td>
+                            <td class="text-end"><strong>${totalRaw.toFixed(2)}</strong></td>
+                            <td class="text-end"><strong style="color: #ff006e;">+ ${totalProvision.toFixed(2)}</strong></td>
+                            <td class="text-end"><strong style="color: #00d084; font-size: 1.1rem;">${totalFinal.toFixed(2)}</strong></td>
+                        </tr>
+                    `;
+                } else {
+                    html += '<tr><td colspan="5" class="text-center"><em>No data available</em></td></tr>';
+                }
+
+                html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="alert alert-info" style="margin-top: 1.5rem;">
+                                <i class="fas fa-info-circle"></i> <strong>Formula:</strong> Final Closing = Raw Closing Balance + Sum(GL Provisions)
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                resultsContainer.innerHTML = html;
+            } else {
+                resultsContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-times"></i> ${data.message || 'Error loading data'}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            resultsContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-times"></i> Error: ${error.message}
+                </div>
+            `;
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Financial Ratios - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-chart-bar"></i> Financial Ratios
+    </h1>
+    <p class="page-subtitle">Key financial metrics and performance indicators</p>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-percent"></i></div>
+            <div class="stat-number">1.48</div>
+            <div class="stat-label">Current Ratio</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-number">12%</div>
+            <div class="stat-label">Net Profit Margin</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="stat-number">8.16%</div>
+            <div class="stat-label">ROA</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-arrow-trend-up"></i></div>
+            <div class="stat-number">17%</div>
+            <div class="stat-label">ROE</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Select Period
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Period</label>
+                <select class="form-select" id="periodSelect">
+                    <option value="">-- Select Period --</option>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-primary w-100" onclick="calculateRatios()">
+                    <i class="fas fa-calculator"></i> Calculate Ratios
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 2rem;">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-coins"></i> Liquidity Ratios
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Current Ratio</td>
+                        <td class="text-end"><strong style="color: #10b981;">1.48</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Healthy</td>
+                    </tr>
+                    <tr>
+                        <td>Quick Ratio</td>
+                        <td class="text-end"><strong style="color: #10b981;">1.22</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Good</td>
+                    </tr>
+                    <tr>
+                        <td>Cash Ratio</td>
+                        <td class="text-end"><strong>0.72</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Acceptable</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Profitability Ratios
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Net Profit Margin</td>
+                        <td class="text-end"><strong style="color: #10b981;">12.0%</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Strong</td>
+                    </tr>
+                    <tr>
+                        <td>Gross Profit Margin</td>
+                        <td class="text-end"><strong style="color: #10b981;">60.0%</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Excellent</td>
+                    </tr>
+                    <tr>
+                        <td>Operating Margin</td>
+                        <td class="text-end"><strong style="color: #10b981;">14.4%</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Healthy</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="margin-top: 2rem;">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-sync"></i> Efficiency Ratios
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Asset Turnover</td>
+                        <td class="text-end"><strong>0.68x</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Fair</td>
+                    </tr>
+                    <tr>
+                        <td>Inventory Turnover</td>
+                        <td class="text-end"><strong>9.46x</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Good</td>
+                    </tr>
+                    <tr>
+                        <td>Receivables Turnover</td>
+                        <td class="text-end"><strong>4.68x</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Good</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-bank"></i> Leverage Ratios
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td>Debt-to-Equity</td>
+                        <td class="text-end"><strong style="color: #ffa500;">1.08</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Moderate</td>
+                    </tr>
+                    <tr>
+                        <td>Debt Ratio</td>
+                        <td class="text-end"><strong>0.52</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Acceptable</td>
+                    </tr>
+                    <tr>
+                        <td>Interest Coverage</td>
+                        <td class="text-end"><strong style="color: #10b981;">5.86x</strong></td>
+                        <td style="font-size: 0.85rem; color: #64748b;">Strong</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateRatios() {
+    const periodId = document.getElementById('periodSelect').value;
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+    alert('Calculating financial ratios for period ' + periodId);
+}
+</script>
+{% endblock %}

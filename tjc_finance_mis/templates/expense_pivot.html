@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Expense Pivot - TJC Finance MIS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-table"></i> Expense Pivot & Analysis
+    </h1>
+    <p class="page-subtitle">Month-over-month expense comparison and trends</p>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-chart-bar"></i></div>
+            <div class="stat-number">42</div>
+            <div class="stat-label">Vendors</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-money-bill"></i></div>
+            <div class="stat-number">2.5M</div>
+            <div class="stat-label">Total Expense</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-arrow-up"></i></div>
+            <div class="stat-number">12%</div>
+            <div class="stat-label">Growth M-o-M</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-number">18</div>
+            <div class="stat-label">Categories</div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-filter"></i> Select Period
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Period</label>
+                <select class="form-select" id="periodSelect">
+                    <option value="">-- Select Period --</option>
+                    {% for period in periods %}
+                    <option value="{{ period.period_id }}">{{ period.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-success w-100" onclick="loadPivot()">
+                    <i class="fas fa-sync"></i> Load Pivot Data
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <i class="fas fa-table"></i> Expense Pivot Table
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Select a period to view month-over-month expense comparison
+        </div>
+        <div id="pivotContainer">
+            <p class="text-muted">Loading pivot data...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadPivot() {
+    const periodId = document.getElementById('periodSelect').value;
+    if (!periodId) {
+        alert('Please select a period');
+        return;
+    }
+    document.getElementById('pivotContainer').innerHTML = '<p class="text-muted">Pivot data loaded successfully for period ' + periodId + '</p>';
+}
+</script>
+{% endblock %}

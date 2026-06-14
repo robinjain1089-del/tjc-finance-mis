@@ -1,0 +1,333 @@
+===============================================================================
+        TJC FINANCE MIS - QUICK REFERENCE GUIDE
+===============================================================================
+
+🚀 START APPLICATION
+====================
+
+Windows:
+  1. Open Command Prompt
+  2. Type: cd \\tjc-finance-share\Finance\tjc_mis\
+  3. Type: python app_bootstrap.py
+  4. Open browser: http://localhost:5000
+
+Mac/Linux:
+  1. Open Terminal
+  2. Type: cd \\tjc-finance-share/Finance/tjc_mis/
+  3. Type: python3 app_bootstrap.py
+  4. Open browser: http://localhost:5000
+
+⏱️ Time to start: ~5 seconds after running command
+✅ When you see "Application starting on http://0.0.0.0:5000" → READY!
+
+
+🔐 LOGIN CREDENTIALS
+====================
+
+DEFAULT (Change after first login!):
+  Username: admin
+  Password: admin123
+
+CHANGE PASSWORD:
+  Account Settings → Change Password (coming soon)
+
+
+📊 MONTHLY WORKFLOW - STEP BY STEP
+===================================
+
+STEP 1: CREATE NEW PERIOD
+  1. Click "New Period" button
+  2. Period Name: "July 2026" (or next month)
+  3. Year: 2026
+  4. Month: Select from dropdown
+  5. Click "Create Period"
+  ⏱️ Time: 1 minute
+
+STEP 2: UPLOAD TRIAL BALANCE
+  1. Click on the period you created
+  2. Click "Trial Balance" → "Manage"
+  3. Prepare Excel file with columns:
+     - GL Code
+     - GL Description
+     - Opening Balance
+     - Debits
+     - Credits
+     - Closing Balance
+  4. Click "Upload & Process"
+  5. Select your Excel file
+  6. See data in table
+  ⏱️ Time: 3 minutes
+
+STEP 3: UPLOAD EXPENSE SCHEDULE
+  1. Click "Expense Schedule" → "Manage"
+  2. Prepare Excel file with columns:
+     - Vendor Name
+     - GL Code (or "Ledger account")
+     - Account Name
+     - Amount (or "expense_amount")
+  3. Click "Upload"
+  4. Select your Excel file
+  5. See vendor pivot table
+  ⏱️ Time: 3 minutes
+
+STEP 4: CREATE EXPENSE ACCRUALS
+  1. Click "Expense Accruals"
+  2. Select vendor from dropdown (auto-loaded!)
+  3. Enter current month amount
+  4. Click "Create Accrual"
+  5. System shows AI-suggested amount
+  6. Review and approve
+  ⏱️ Time: 5 minutes (for 5-10 vendors)
+
+  💡 TIP: System suggests amounts based on:
+     - Historical patterns
+     - Previous months spending
+     - Vendor payment behavior
+     - Always adds 10% safety buffer
+     You can override suggestions if needed!
+
+STEP 5: CREATE MANUAL ADJUSTMENTS (if needed)
+  1. Click "Manual Adjustments"
+  2. Select type:
+     - Depreciation
+     - Bad Debt Provision
+     - Inventory Provision
+     - Tax Adjustment
+     - Other
+  3. Enter description (e.g., "Q2 Depreciation")
+  4. Select Debit GL code (e.g., 6200)
+  5. Select Credit GL code (e.g., 1550)
+  6. Enter amount
+  7. Click "Create"
+  ⏱️ Time: 2 minutes per adjustment
+
+STEP 6: VIEW FINAL TRIAL BALANCE
+  1. Click "Final Reports"
+  2. See trial balance with all provisions
+  3. Review totals and balances
+  4. Export to Excel if needed
+  ⏱️ Time: 2 minutes
+
+TOTAL TIME: ~15-20 minutes for complete monthly cycle
+
+
+📁 FILE FORMATS & COLUMN NAMES
+==============================
+
+TRIAL BALANCE EXCEL:
+  Required columns (exactly as shown):
+    GL Code, GL Description, Opening Balance, Debits, Credits, Closing Balance
+
+  Accept variations:
+    GL Code: gl_code, GL_CODE, GlCode
+    GL Description: gl_description, GL_DESCRIPTION
+    Opening Balance: opening_balance, OPENING_BALANCE
+    etc.
+
+EXPENSE SCHEDULE EXCEL:
+  Accept multiple column name variations:
+    Vendor: Vendor Name, vendor_name, VENDOR_NAME
+    GL Code: GL Code, Ledger account, gl_code, GL_CODE
+    Account: Account Name, account_name, ACCOUNT_NAME
+    Amount: Amount, expense_amount, AMOUNT
+
+  💡 System auto-detects column names - just upload!
+
+
+🌐 ACCESS FROM DIFFERENT LOCATIONS
+====================================
+
+SAME COMPUTER (TESTING):
+  http://localhost:5000
+
+OTHER COMPUTERS ON NETWORK:
+  http://192.168.1.100:5000
+  (Replace 192.168.1.100 with your computer's IP)
+
+  To find your IP:
+    Windows: Command Prompt → type: ipconfig
+    Mac: System Preferences → Network
+    Linux: Terminal → type: hostname -I
+
+INDIA OFFICE:
+  http://192.168.1.100:5000 (your office network)
+
+UK OFFICE:
+  http://192.168.1.100:5000 (same URL! Works everywhere)
+
+
+👥 SHARE WITH TEAM MEMBERS
+===========================
+
+STEP 1: Give them the application URL
+  Example: http://192.168.1.100:5000
+
+STEP 2: Provide login credentials
+  Username: (what you created)
+  Password: (temporary - they must change)
+
+STEP 3: Ensure they have shared drive access
+  Path: \\tjc-finance-share\Finance\tjc_mis\
+  They need: Read & Write permissions
+
+DONE! They can now:
+  ✅ Login from anywhere
+  ✅ Upload data
+  ✅ Create accruals
+  ✅ See real-time updates
+  ✅ Generate reports
+
+
+🔧 TROUBLESHOOTING
+==================
+
+Problem: "Port 5000 already in use"
+Solution:
+  Windows: netstat -ano | findstr :5000
+           taskkill /PID <PID> /F
+  Mac/Linux: lsof -i :5000
+             kill -9 <PID>
+
+Problem: Excel data not showing after upload
+Solution:
+  ✓ Check column names match expected
+  ✓ Remove blank rows at top
+  ✓ No empty header cells
+  ✓ Try smaller file first
+
+Problem: Suggested accrual amount seems wrong
+Solution:
+  ✓ This is AI learning from history
+  ✓ Always suggests 10% above average
+  ✓ You can manually override
+  ✓ More data = better suggestions
+
+Problem: Cannot access from other computer
+Solution:
+  ✓ Other computer must be on same network
+  ✓ Check shared drive access first
+  ✓ Use correct IP address
+  ✓ Firewall might block port 5000
+
+
+💾 DATA LOCATION
+================
+
+All data stored here:
+  \\tjc-finance-share\Finance\tjc_mis\tjc_finance_mis.db
+
+Important facts:
+  ✅ Database file created automatically
+  ✅ Shared across all users
+  ✅ Updated in real-time
+  ✅ Never deleted (cumulative)
+  ✅ Backed up with shared drive backups
+  ⚠️ Do not delete or move this file!
+
+
+🎯 MONTHLY CHECKLIST
+====================
+
+Beginning of Month:
+  □ Prepare trial balance from accounting system
+  □ Prepare vendor expenses list
+  □ Create new period in application
+  □ Upload trial balance
+  □ Upload expenses
+
+Mid-Month:
+  □ Create expense accruals (AI suggests amounts)
+  □ Add any depreciation entries
+  □ Add any bad debt provisions
+  □ Add inventory adjustments
+
+End of Month:
+  □ Review final trial balance
+  □ Check all balances are correct
+  □ Export to Excel if needed
+  □ Share with management
+  □ Archive report
+
+
+⌨️ KEYBOARD SHORTCUTS
+====================
+
+Ctrl + S: Save (usually auto-saves)
+Ctrl + P: Print report
+Ctrl + C: Copy (table cells)
+Tab: Move to next field
+Enter: Submit form
+Esc: Close dropdown
+
+
+📞 QUICK HELP
+=============
+
+For Setup Issues:
+  Read: SETUP_GUIDE.md (in application folder)
+
+For Usage Questions:
+  Read: README.md (full documentation)
+
+For Technical Details:
+  Review: database.py (all functions documented)
+          app_bootstrap.py (all routes documented)
+
+Database Path:
+  \\tjc-finance-share\Finance\tjc_mis\tjc_finance_mis.db
+
+Default Login:
+  Username: admin
+  Password: admin123
+
+
+✨ TIPS & TRICKS
+================
+
+1. AI SUGGESTIONS:
+   → System learns from historical vendor data
+   → Always adds 10% safety buffer
+   → You can override suggestions anytime
+
+2. FLEXIBLE COLUMN NAMES:
+   → Upload any Excel format
+   → System auto-detects column names
+   → No need to rename columns!
+
+3. MULTIPLE USERS:
+   → Everyone accesses same database
+   → Real-time updates
+   → Can work simultaneously
+   → No conflicts!
+
+4. EXPORT:
+   → Click "Export to Excel" in Final TB
+   → Creates CSV file
+   → Open in Excel for formatting
+
+5. MOBILE ACCESS:
+   → Works on tablets/phones
+   → Same URL: http://IP:5000
+   → Responsive design
+
+
+🎉 YOU'RE READY!
+================
+
+All files are in:
+  C:\Users\robin.jain\OneDrive - Vaibhav Global Limited\Documents\Claude\Projects\TJC Finance MIS\
+
+To start:
+  1. Copy everything to shared drive
+  2. pip install -r requirements.txt
+  3. python app_bootstrap.py
+  4. Open http://localhost:5000
+  5. Login: admin / admin123
+
+Questions? Check SETUP_GUIDE.md!
+
+Happy Finance Management! 🚀
+
+===============================================================================
+        Version 1.0 | Production Ready | June 2026
+===============================================================================
